@@ -1,0 +1,21 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+8 initial states (see results\exp3_initial_states.csv)
+
+Mean (over initial states) closed-loop violation sum | runs with a violation | median cost ratio   [disturbance W = 0.05]
+     k                       IPOPT              IPM (handmade)                     OpenSQP              SQP (handmade)
+     1    0.9294 |  3/8  |    0.97      5.2450 |  5/8  |    1.05     39.5256 |  8/8  |   11.64      0.8864 |  1/8  |    0.94   
+     2    0.7197 |  3/8  |    0.96      4.5250 |  5/8  |    0.95      0.6857 |  1/8  |    0.94      0.8152 |  5/8  |    1.00   
+     3    0.5626 |  4/8  |    0.98      6.4042 |  5/8  |    0.96      0.5875 |  4/8  |    0.98      0.8116 |  5/8  |    1.00   
+     4    0.5792 |  5/8  |    0.99      5.6978 |  6/8  |    1.00      0.6294 |  6/8  |    1.00      0.7984 |  5/8  |    1.00   
+     5    0.5712 |  5/8  |    1.00      0.5094 |  6/8  |    1.03      0.6106 |  5/8  |    1.00      0.7974 |  5/8  |    1.00   
+     6    0.5660 |  5/8  |    1.00      0.4040 |  5/8  |    0.99      0.6064 |  5/8  |    1.00      0.7970 |  5/8  |    1.00   
+     8    0.5570 |  5/8  |    1.00      0.3336 |  5/8  |    1.00      0.6193 |  5/8  |    1.00      0.7941 |  5/8  |    1.00   
+    10    0.5606 |  5/8  |    1.00      0.4320 |  5/8  |    1.00      0.6011 |  5/8  |    1.00      0.7924 |  5/8  |    1.00   
+    15    0.6018 |  5/8  |    1.00      0.5233 |  5/8  |    1.00      0.7671 |  5/8  |    1.00      0.7886 |  5/8  |    1.00   
+    20    0.6054 |  5/8  |    1.00      0.5429 |  5/8  |    1.00      0.5267 |  5/8  |    1.00      0.7862 |  5/8  |    1.00   
+   inf    0.3319 |  5/8  |    1.00      0.1066 |  4/8  |    1.00      0.1447 |  5/8  |    1.00      0.4238 |  5/8  |    1.00   
+
+wrote results/exp3_budget_w0.05.png/.pdf/.csv

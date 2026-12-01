@@ -1,0 +1,59 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+8 initial states (see results\exp3_initial_states.csv)
+
+Mean (over initial states) closed-loop violation sum | runs with a violation | median cost ratio   [disturbance W = 0]
+     k                       IPOPT              IPM (handmade)                     OpenSQP              SQP (handmade)
+     1    0.0000 |  0/8  |    1.15      0.0262 |  2/8  |    1.24     34.9861 |  8/8  |   14.76      0.0000 |  0/8  |    1.04   
+     2    0.0000 |  0/8  |    1.04      0.6683 |  2/8  |    1.09      0.0000 |  0/8  |    1.03      0.0000 |  0/8  |    1.00   
+     3    0.0000 |  0/8  |    1.01      9.1628 |  2/8  |    1.05      0.0000 |  0/8  |    1.01      0.0000 |  0/8  |    1.00   
+     4    0.0000 |  0/8  |    1.00      0.0914 |  2/8  |    1.01      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+     5    0.0000 |  0/8  |    1.00      0.0060 |  2/8  |    1.02      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+     6    0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+     8    0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+    10    0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+    15    0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+    20    0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+ exact    0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00      0.0000 |  0/8  |    1.00   
+
+wrote results/exp3_budget.png/.pdf/.csv
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+8 initial states (see results\exp3_initial_states.csv)
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\ryanalizadeh\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\exp3_budget.py", line 51, in run_solver
+    cl = simulate(ocp, solver, x0, T, max_iter=k, warm_start=(k == EXACT),
+                  disturbance=w)
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\mpc_compare\closed_loop.py", line 49, in simulate
+    res = solver.solve(ocp, x, warm if warm_start else None, max_iter=max_iter)
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\mpc_compare\solvers\ipm.py", line 55, in solve
+    res = self._solve(ocp, x0, warm, max_iter)
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\mpc_compare\solvers\ipm.py", line 139, in _solve
+    K, delta = regularize_kkt(Haug, A)
+               ~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\mpc_compare\solvers\common.py", line 96, in regularize_kkt
+    raise np.linalg.LinAlgError("inertia correction failed")
+numpy.linalg.LinAlgError: inertia correction failed
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\exp3_budget.py", line 159, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\ryanalizadeh\Desktop\code\masters\mpc-comparison\mpc-experiments\exp3_budget.py", line 102, in main
+    rows = [r for f in futures for r in f.result()]
+                                        ~~~~~~~~^^
+  File "C:\Users\ryanalizadeh\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\ryanalizadeh\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\_base.py", line 395, in __get_result
+    raise self._exception
+numpy.linalg.LinAlgError: inertia correction failed

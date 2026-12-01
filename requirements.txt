@@ -1,0 +1,19 @@
+# Tested with Python 3.14.3 on Windows 11.
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+threadpoolctl==3.8.0
+
+# IPOPT (bundled with CasADi, MUMPS linear solver) + exact derivatives for all solvers
+casadi==3.8.2
+
+# OpenSQP lives in LSDO lab's modOpt, which is NOT the 'modopt' package on PyPI
+# (that one is an unrelated image-processing library).  Pinned to the tested commit.
+modopt @ git+https://github.com/LSDOlab/modopt.git@b9c9952b523695778dd3c81bd3d41bebd220af84
+array_manager @ git+https://github.com/anugrahjo/array_manager.git@ef9d2c4c3192f3eb1b0155cb5b1a165668e29622
+h5py==3.16.0
+six==1.17.0           # used by modOpt but not declared as a dependency
+# OpenSQP's QP solvers (quadprog is also the fallback QP solver of the handmade SQP)
+qpsolvers==4.13.0
+quadprog==0.1.14
+highspy==1.16.0

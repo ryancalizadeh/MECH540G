@@ -1,0 +1,25 @@
+sigma = 0.0: done
+sigma = 0.001: done
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+sigma = 0.003: done
+sigma = 0.01: done
+sigma = 0.03: done
+sigma = 0.1: done
+sigma = 0.3: done
+sigma = 1.0: done
+sigma = cold: done
+
+Median iterations | median wall time [ms] | converged fraction  (39 OCPs x 3 draws per sigma)
+  sigma                      IPOPT             IPM (handmade)                    OpenSQP             SQP (handmade)
+      0      6.0 |    2.70 | 1.00        9.0 |   11.33 | 1.00        3.0 |   10.01 | 1.00        2.0 |    5.16 | 1.00   
+  0.001      6.0 |    2.75 | 1.00        9.0 |   12.14 | 1.00        3.0 |   11.90 | 1.00        2.0 |    5.52 | 1.00   
+  0.003      6.0 |    2.73 | 1.00        9.0 |   11.64 | 1.00        4.0 |   12.94 | 1.00        2.0 |    5.28 | 1.00   
+   0.01      6.0 |    2.65 | 1.00        9.0 |   11.58 | 1.00        4.0 |   13.69 | 1.00        2.0 |    5.65 | 1.00   
+   0.03      6.0 |    2.64 | 1.00        9.0 |   11.78 | 1.00        6.0 |   18.51 | 1.00        3.0 |    6.56 | 1.00   
+    0.1      6.0 |    2.78 | 1.00        9.0 |   12.39 | 1.00        8.0 |   23.79 | 1.00        3.0 |    7.03 | 1.00   
+    0.3      7.0 |    3.02 | 1.00       12.0 |   16.92 | 1.00       21.0 |   61.43 | 1.00        4.0 |    8.76 | 1.00   
+      1      8.0 |    3.56 | 1.00       17.0 |   24.90 | 1.00       46.0 |  138.35 | 1.00        4.0 |   17.09 | 1.00   
+   cold      7.0 |    3.11 | 1.00        9.0 |   12.79 | 1.00        6.0 |   18.03 | 1.00        3.0 |    4.85 | 1.00   
+
+wrote results/exp2_warm_start.png/.pdf/.csv
