@@ -1,0 +1,16 @@
+  kept 50 of 108 sampled initial states
+
+failed runs (of 50) | median cost / exact MPC   [scale 1.6]
+   k                  IPOPT                OpenSQP
+   1          1 |     1.107          50 |    51.392  
+   2          0 |     1.020           0 |     1.020  
+   3          0 |     1.006           0 |     1.001  
+   4          0 |     1.002           1 |     1.000  
+   5          1 |     1.000           1 |     1.000  
+   6          0 |     1.000           1 |     1.000  
+   7          0 |     1.000           1 |     1.000  
+   8          0 |     1.000           1 |     1.000  
+   9          1 |     1.000           1 |     1.000  
+  10          1 |     1.000           1 |     1.000  
+
+wrote results/exp8_early_termination_s1.6_rk4.png/.pdf/.csv

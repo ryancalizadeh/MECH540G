@@ -1,0 +1,21 @@
+  u_max = 3.0: done (560 QPs so far)
+  u_max = 2.5: done (1120 QPs so far)
+  u_max = 2.0: done (1680 QPs so far)
+  u_max = 1.75: done (2240 QPs so far)
+  u_max = 1.5: done (2800 QPs so far)
+  u_max = 1.25: done (3360 QPs so far)
+Clarabel : 3355/3360 QPs solved and matching quadprog to 1e-4
+PIQP     : 3346/3360 QPs solved and matching quadprog to 1e-4
+quadprog : 3360/3360 QPs solved and matching quadprog to 1e-4
+DAQP     : 3360/3360 QPs solved and matching quadprog to 1e-4
+
+median wall time [us] (median iterations) by active constraints at the QP solution
+ active  #QPs          Clarabel              PIQP          quadprog              DAQP
+      0  2776       327 (   7)        158 (   7)        944 (  81)        170 (   1)  
+    1-4   206       404 (   9)        179 (   9)        989 (  87)        174 (   4)  
+    5-8   184       422 (   9)        189 (   9)       1041 (  92)        176 (   7)  
+   9-12   108       438 (  10)        191 (  10)       1082 (  96)        179 (  11)  
+  13-16    52       443 (  10)        190 (  10)       1147 ( 100)        185 (  16)  
+  17-20    34       445 (  10)        192 (  10)       1183 ( 104)        189 (  21)  
+
+wrote results/exp7_qp_wall_time.png/.pdf/.csv

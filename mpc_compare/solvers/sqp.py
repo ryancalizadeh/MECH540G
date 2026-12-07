@@ -9,7 +9,12 @@
   phi_rho(z) = J(z) + rho (||g(z)||_1 + ||max(c(z), 0)||_1),  rho > ||(lam, nu)||_inf.
 * Multiplier update of Eq. (sqp_update).
 * Terminates when the KKT residual (Eq. kkt) is below `tol`.
+
+max_time (optional, seconds): wall-time budget.  The solver returns the last iterate that was
+complete when the budget ran out; an iteration that finishes after the deadline is discarded.
 """
+import time
+
 import numpy as np
 
 from .common import SolveResult, Timer
@@ -22,11 +27,21 @@ def _l1_infeas(g, z, lb, ub):
 
 
 class HandmadeSQP:
-    name = "SQP (handmade)"
     family = "SQP"
 
     def __init__(self, tol=1e-6, eta=1e-4, rho0=1.0, rho_margin=1.0, ls_max=30,
-                 alpha_min=1e-8):
+                 alpha_min=1e-8, qp="pdas", hessian="exact"):
+        """qp='pdas' (default): warm-started primal-dual active-set QP solver.
+        qp='quadprog': Goldfarb-Idnani for every QP (classical active-set method, one
+        constraint change at a time); info['qp_as_changes'] counts its bound changes.
+        hessian='exact' (default) or 'gauss-newton' (Hessian of the cost only, which is
+        constant and positive definite here, so the QPs are convex without damping)."""
+        self.qp = qp
+        self.hessian = hessian
+        if qp == "pdas" and hessian == "exact":
+            self.name = "SQP (handmade)"
+        else:
+            self.name = f"SQP ({'GN' if hessian == 'gauss-newton' else 'exact'}, {qp})"
         self.tol = tol
         self.eta = eta
         self.rho0 = rho0
@@ -34,13 +49,14 @@ class HandmadeSQP:
         self.ls_max = ls_max
         self.alpha_min = alpha_min
 
-    def solve(self, ocp, x0, warm=None, max_iter=100):
+    def solve(self, ocp, x0, warm=None, max_iter=100, max_time=None):
         with Timer() as timer:
-            res = self._solve(ocp, x0, warm, max_iter)
+            deadline = None if max_time is None else timer.t0 + max_time
+            res = self._solve(ocp, x0, warm, max_iter, deadline)
         res.time = timer.elapsed
         return res
 
-    def _solve(self, ocp, x0, warm, max_iter):
+    def _solve(self, ocp, x0, warm, max_iter, deadline=None):
         lb, ub = ocp.lb, ocp.ub
         warm = warm or ocp.cold_start(x0)
         z = np.array(warm.z, dtype=float)
@@ -54,7 +70,7 @@ class HandmadeSQP:
 
         rho = self.rho0
         n_factor = 0
-        hist = dict(kkt=[], alpha=[], qp_method=[], delta=[])
+        hist = dict(kkt=[], alpha=[], qp_method=[], delta=[], qp_as_changes=[])
         converged = False
         status = "max_iter"
         k = 0
@@ -69,11 +85,12 @@ class HandmadeSQP:
                 break
             k += 1
 
-            H = ocp.hessian(z, x0, lam)
+            H = ocp.hessian(z, x0, lam if self.hessian == "exact" else np.zeros_like(lam))
             # The QP solver applies the inertia correction on its working set (qp.py).
-            qp = solve_qp(H, gJ, A, -g, lb - z, ub - z, active)
+            qp = solve_qp(H, gJ, A, -g, lb - z, ub - z, active, method=self.qp)
             n_factor += qp.n_factor
             hist["qp_method"].append(qp.method)
+            hist["qp_as_changes"].append(qp.n_as)
             hist["delta"].append(qp.delta)
             if qp.method == "failed":
                 status = "qp_failed"
@@ -102,6 +119,10 @@ class HandmadeSQP:
                     break
             hist["alpha"].append(alpha)
 
+            if deadline is not None and time.perf_counter() > deadline:
+                k -= 1                         # this iterate finished too late: keep the last one
+                status = "max_time"
+                break
             z = z + alpha * p
             lam = lam + alpha * (lam_hat - lam)
             y = y + alpha * (y_hat - y)

@@ -21,7 +21,12 @@ Initialization follows IPOPT's defaults: the primal point is pushed into the int
 the bounds (bound_push/bound_frac), s = -c(z), and nu = mu0 / s for a cold start.  For a
 warm start, the supplied multipliers are used, pushed away from zero by `warm_mult_push`.
 mu0 is NOT reduced for a warm start (Remark 1 / Proposition 2).
+
+max_time (optional, seconds): wall-time budget.  The solver returns the last iterate that was
+complete when the budget ran out; an iteration that finishes after the deadline is discarded.
 """
+import time
+
 import numpy as np
 import scipy.linalg
 
@@ -50,9 +55,10 @@ class HandmadeIPM:
         self.kappa_sigma = kappa_sigma
         self.ls_max = ls_max
 
-    def solve(self, ocp, x0, warm=None, max_iter=100):
+    def solve(self, ocp, x0, warm=None, max_iter=100, max_time=None):
         with Timer() as timer:
-            res = self._solve(ocp, x0, warm, max_iter)
+            deadline = None if max_time is None else timer.t0 + max_time
+            res = self._solve(ocp, x0, warm, max_iter, deadline)
         res.time = timer.elapsed
         return res
 
@@ -69,7 +75,7 @@ class HandmadeIPM:
         hi = np.where(np.isfinite(ub), ub - pu, np.inf)
         return np.minimum(np.maximum(z, lo), hi)
 
-    def _solve(self, ocp, x0, warm, max_iter):
+    def _solve(self, ocp, x0, warm, max_iter, deadline=None):
         n, m = ocp.nz, ocp.ng
         iu, il = ocp.idx_ub, ocp.idx_lb
         nu_, nl_ = iu.size, il.size
@@ -177,12 +183,18 @@ class HandmadeIPM:
                 alpha *= 0.5
             hist["alpha"].append(alpha)
 
+            prev = (z, lam, s, nu)
             z = z + alpha * dz
             lam = lam + alpha * dlam
             s = s + alpha * ds
             nu = nu + alpha * dnu
             # keep the primal-dual Hessian bounded (IPOPT's kappa_Sigma safeguard)
             nu = np.clip(nu, mu / (self.kappa_sigma * s), self.kappa_sigma * mu / s)
+            if deadline is not None and time.perf_counter() > deadline:
+                z, lam, s, nu = prev           # this iterate finished too late
+                k -= 1
+                status = "max_time"
+                break
 
         return SolveResult(z=z, lam=lam, y=C_T(nu), iters=k, converged=converged, time=0.0,
                            status=status, n_factor=n_factor,

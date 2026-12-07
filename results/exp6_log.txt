@@ -1,0 +1,29 @@
+28 initial states x 6 input limits
+  u_max = 1.75: 560 OCPs
+  u_max = 2.5: 560 OCPs
+  u_max = 3.0: 560 OCPs
+  u_max = 2.0: 560 OCPs
+  u_max = 1.5: 560 OCPs
+  u_max = 1.25: 560 OCPs
+
+cold start: median per solve, by number of active constraints at the solution
+  active  #OCPs | IPM iters | SQP iters  factor. | GN-qp iters AS changes  per QP
+       0   2790 |       8.0 |       2.0      2.0 |         3.0        0.0     0.0
+     1-4    216 |      11.0 |       4.0      6.5 |         9.0       61.0     6.9
+     5-8    162 |      13.0 |       4.0      9.0 |        11.0      111.5    11.2
+    9-12    110 |      14.0 |       4.0     10.0 |        10.0      154.0    15.7
+   13-16     50 |      16.0 |       4.0      9.0 |        10.0      164.5    18.8
+   17-20     32 |      20.0 |       4.0      9.0 |         6.0      147.0    24.3
+
+warm start: median per solve, by number of active constraints at the solution
+  active  #OCPs | IPM iters | SQP iters  factor. | GN-qp iters AS changes  per QP
+       0   2790 |       8.0 |       1.0      2.0 |         2.0        0.0     0.0
+     1-4    216 |      10.0 |       2.0      3.0 |         4.0       21.0     7.0
+     5-8    161 |      11.0 |       2.0      3.0 |         4.0       48.0    11.0
+    9-12    108 |      11.0 |       2.0      3.0 |         6.0       85.0    15.0
+   13-16     50 |      11.0 |       3.0      4.0 |         8.0      134.5    19.0
+   17-20     32 |      11.0 |       3.0      4.0 |         4.0       99.0    23.5
+
+converged solves per solver: {'IPM (handmade)': 6717, 'SQP (handmade)': 6649, 'SQP (GN, quadprog)': 6654}
+
+wrote results/exp6_active_constraints.png/.pdf/.csv

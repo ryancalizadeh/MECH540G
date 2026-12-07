@@ -1,0 +1,25 @@
+N =   10 (n_z = 50): 20 OCPs, reference converged 1.00
+N =   20 (n_z = 100): 20 OCPs, reference converged 1.00
+N =   40 (n_z = 200): 20 OCPs, reference converged 1.00
+N =   80 (n_z = 400): 20 OCPs, reference converged 1.00
+N =  160 (n_z = 800): 20 OCPs, reference converged 1.00
+
+Part A, warm start: median iterations | KKT factorizations | wall time [ms] | converged fraction
+    N                          IPOPT                        OpenSQP
+   10    6.0 |     - |      1.8 | 1.00     3.0 |     - |      2.5 | 1.00  
+   20    6.0 |     - |      2.5 | 1.00     3.0 |     - |      7.2 | 1.00  
+   40    5.0 |     - |      2.6 | 1.00     2.0 |     - |     26.2 | 1.00  
+   80    4.0 |     - |      3.3 | 1.00     2.0 |     - |    233.8 | 1.00  
+  160    3.0 |     - |      5.2 | 1.00     1.0 |     - |   1044.7 | 1.00  
+slope       d log t / d log N = 0.35        d log t / d log N = 2.24  
+
+Part A, cold start: median iterations | KKT factorizations | wall time [ms] | converged fraction
+    N                          IPOPT                        OpenSQP
+   10    7.0 |     - |      1.9 | 1.00     5.5 |     - |      3.9 | 1.00  
+   20    7.0 |     - |      2.5 | 1.00     5.5 |     - |     10.2 | 1.00  
+   40    7.0 |     - |      3.2 | 1.00     5.5 |     - |     66.5 | 1.00  
+   80    7.0 |     - |      4.6 | 1.00     5.5 |     - |    566.9 | 1.00  
+  160    7.0 |     - |      8.3 | 1.00     6.0 |     - |   6283.4 | 1.00  
+slope       d log t / d log N = 0.50        d log t / d log N = 2.71  
+
+wrote results/exp4_horizon.png/.pdf/.csv

@@ -71,6 +71,7 @@ class QPResult:
     n_factor: int          # number of KKT factorizations
     method: str            # 'pdas', 'quadprog' or 'elastic'
     delta: float = 0.0     # Hessian regularization used
+    n_as: int = 0          # quadprog only: active-set changes on the bounds (adds + drops)
 
 
 def _active_from(p, y, l, u, tol=1e-9):
@@ -153,19 +154,25 @@ def solve_pdas(H, q, A, b, l, u, active0=None, max_iter=30, delta0=1e-4, delta_m
     raise PDASFailure("PDAS did not converge", max_iter)
 
 
-def _quadprog(H, q, A, b, l, u):
-    """Dense Goldfarb-Idnani solve. Returns (p, lam, y)."""
+def _quadprog(H, q, A, b, l, u, return_changes=False):
+    """Dense Goldfarb-Idnani solve. Returns (p, lam, y) [, active-set changes on the bounds].
+
+    quadprog's `iterations` output is (1 + constraints added, constraints dropped), where
+    the additions include the m equality constraints; the bound changes are the rest.
+    """
     n, m = q.size, b.size
     iu = np.flatnonzero(np.isfinite(u))
     il = np.flatnonzero(np.isfinite(l))
     C = np.hstack([A.T, np.eye(n)[:, il], -np.eye(n)[:, iu]])
     bb = np.concatenate([b, l[il], -u[iu]])
     Hs, rho = _convexify(H, A)    # quadprog needs a strictly convex objective
-    x, _, _, _, mult, _ = quadprog.solve_qp(Hs, -q, C, bb, meq=m)
+    x, _, _, its, mult, _ = quadprog.solve_qp(Hs, -q, C, bb, meq=m)
     lam = -mult[:m] + rho * b
     y = np.zeros(n)
     y[il] -= mult[m:m + il.size]
     y[iu] += mult[m + il.size:]
+    if return_changes:
+        return x, lam, y, int(its[0] - 1 - m + its[1])
     return x, lam, y
 
 
@@ -242,20 +249,29 @@ def _elastic_highs(H, q, A, b, l, u, rho):
     return p, lam, y
 
 
-def solve_qp(H, q, A, b, l, u, active0=None, rho_elastic=1e3, max_pdas_iter=30):
-    """Solve the SQP subproblem.  See module docstring for the strategy."""
+def solve_qp(H, q, A, b, l, u, active0=None, rho_elastic=1e3, max_pdas_iter=30, method="pdas"):
+    """Solve the SQP subproblem.  See module docstring for the strategy.
+
+    method='pdas'    : PDAS first, Goldfarb-Idnani (quadprog) as the fallback.
+    method='quadprog': Goldfarb-Idnani only (a classical active-set method that changes one
+                       constraint at a time, cold-started at the unconstrained minimizer, so
+                       it cannot use active0).  QPResult.n_as counts its bound changes.
+    """
     n_factor = 0
-    try:
-        return solve_pdas(H, q, A, b, l, u, active0, max_pdas_iter)
-    except PDASFailure as e:
-        n_factor += e.n_factor
+    if method == "pdas":
+        try:
+            return solve_pdas(H, q, A, b, l, u, active0, max_pdas_iter)
+        except PDASFailure as e:
+            n_factor += e.n_factor
+    elif method != "quadprog":
+        raise ValueError(method)
     # Fallback: make H positive definite on null(A) (stricter than needed, but the dense
     # solvers need a convex QP), then solve the same QP with Goldfarb-Idnani.
     K, delta = regularize_kkt(H, A)
     Hr = H + delta * np.eye(H.shape[0]) if delta > 0 else H
     try:
-        p, lam, y = _quadprog(Hr, q, A, b, l, u)
-        return QPResult(p, lam, y, _active_from(p, y, l, u), n_factor + 1, "quadprog", delta)
+        p, lam, y, n_as = _quadprog(Hr, q, A, b, l, u, return_changes=True)
+        return QPResult(p, lam, y, _active_from(p, y, l, u), n_factor + 1, "quadprog", delta, n_as)
     except ValueError:
         pass   # "constraints are inconsistent, no solution": linearized OCP is infeasible
     for elastic in (_elastic, _elastic_highs):
